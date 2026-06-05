@@ -1,0 +1,207 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { courseService } from "@/services/courseService";
+import { lessonService } from "@/services/lessonService";
+import { Course, Lesson } from "@/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { formatPrice, formatDuration } from "@/lib/utils";
+import toast from "react-hot-toast";
+import {
+  BookOpen, Clock, Users, PlayCircle, CheckCircle2,
+  Lock, Star, ChevronLeft, ArrowRight, Loader2
+} from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+
+export default function CourseDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const { user } = useAuthStore();
+  const [course, setCourse] = useState<Course | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrolled, setEnrolled] = useState(false);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [courseRes, lessonsRes] = await Promise.all([
+          courseService.getCourseById(Number(id)),
+          lessonService.getLessonsByCourse(Number(id)),
+        ]);
+        setCourse(courseRes.data.data);
+        setLessons(lessonsRes.data.data);
+        // Check if some lessons have progress (enrolled indicator)
+        setEnrolled(lessonsRes.data.data.some((l) => l.watchedSeconds > 0 || l.isCompleted));
+      } catch {
+        router.push("/dashboard/courses");
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [id, router]);
+
+  const handleEnroll = async () => {
+    setEnrolling(true);
+    try {
+      await courseService.enrollCourse(Number(id));
+      setEnrolled(true);
+      toast.success("Enrolled successfully! Start learning now.");
+    } catch {/* handled */}
+    finally { setEnrolling(false); }
+  };
+
+  const totalDuration = lessons.reduce((s, l) => s + l.duration, 0);
+  const completedLessons = lessons.filter((l) => l.isCompleted).length;
+  const progress = lessons.length ? Math.round((completedLessons / lessons.length) * 100) : 0;
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 text-brand-400 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!course) return null;
+
+  return (
+    <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
+      {/* Back */}
+      <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors">
+        <ChevronLeft className="h-4 w-4" /> Back to Courses
+      </Link>
+
+      {/* Hero */}
+      <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-brand-900/60 to-purple-900/60 border border-brand-700/30">
+        {course.thumbnailUrl && (
+          <div className="absolute inset-0 opacity-20">
+            <Image src={course.thumbnailUrl} alt={course.title} fill className="object-cover" />
+          </div>
+        )}
+        <div className="relative z-10 p-8">
+          <div className="flex flex-wrap gap-2 mb-4">
+            <Badge variant="default">{course.level}</Badge>
+            {course.categoryName && <Badge variant="secondary">{course.categoryName}</Badge>}
+          </div>
+          <h1 className="text-3xl font-bold text-white mb-3">{course.title}</h1>
+          <p className="text-slate-300 mb-6 max-w-2xl leading-relaxed">{course.description}</p>
+
+          <div className="flex flex-wrap gap-5 text-sm text-slate-400 mb-6">
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-brand-400" />
+              {lessons.length} lessons
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-brand-400" />
+              {formatDuration(totalDuration)} total
+            </div>
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-brand-400" />
+              {course.enrollmentCount.toLocaleString()} students
+            </div>
+            <div className="flex items-center gap-2">
+              <Star className="h-4 w-4 text-yellow-400" />
+              By {course.teacherName}
+            </div>
+          </div>
+
+          {enrolled ? (
+            <div className="space-y-3 max-w-sm">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-400">Your progress</span>
+                <span className="text-brand-400 font-semibold">{progress}%</span>
+              </div>
+              <Progress value={progress} className="h-2" />
+              {lessons.length > 0 && (
+                <Link href={`/dashboard/lessons/${lessons.find(l => !l.isCompleted)?.id || lessons[0].id}`}>
+                  <Button className="w-full gap-2">
+                    {completedLessons > 0 ? "Continue Learning" : "Start Learning"}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <span className={`text-3xl font-bold ${course.price === 0 ? "text-green-400" : "text-white"}`}>
+                {formatPrice(course.price)}
+              </span>
+              <Button onClick={handleEnroll} loading={enrolling} size="lg">
+                {enrolling ? "Enrolling..." : "Enroll Now"}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Lessons list */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between">
+            <span>Course Content</span>
+            <span className="text-sm font-normal text-slate-400">
+              {completedLessons}/{lessons.length} completed
+            </span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {lessons.length === 0 ? (
+            <div className="p-8 text-center text-slate-500">No lessons yet</div>
+          ) : (
+            <div className="divide-y divide-slate-700/50">
+              {lessons.map((lesson, index) => {
+                const accessible = lesson.isFree || enrolled;
+                return (
+                  <div
+                    key={lesson.id}
+                    className={`flex items-center gap-4 px-6 py-4 transition-colors ${
+                      accessible ? "hover:bg-slate-800/40 cursor-pointer group" : "opacity-60 cursor-not-allowed"
+                    }`}
+                    onClick={() => accessible && router.push(`/dashboard/lessons/${lesson.id}`)}
+                  >
+                    {/* Number / Status */}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold ${
+                      lesson.isCompleted
+                        ? "bg-green-500/20 border border-green-500/30"
+                        : "bg-slate-800 border border-slate-700"
+                    }`}>
+                      {lesson.isCompleted
+                        ? <CheckCircle2 className="h-4 w-4 text-green-400" />
+                        : accessible
+                        ? <span className="text-slate-400 group-hover:text-brand-400 transition-colors">{index + 1}</span>
+                        : <Lock className="h-3 w-3 text-slate-500" />
+                      }
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <span className={`text-sm font-medium ${lesson.isCompleted ? "text-green-400" : accessible ? "text-white" : "text-slate-500"}`}>
+                          {lesson.title}
+                        </span>
+                        {lesson.isFree && <Badge variant="success" className="text-[10px] px-1.5">Free</Badge>}
+                      </div>
+                      <span className="text-xs text-slate-500">{lesson.contentType} · {formatDuration(lesson.duration)}</span>
+                    </div>
+
+                    {accessible && !lesson.isCompleted && (
+                      <PlayCircle className="h-5 w-5 text-slate-600 group-hover:text-brand-400 transition-colors flex-shrink-0" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
