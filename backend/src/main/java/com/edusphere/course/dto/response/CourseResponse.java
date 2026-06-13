@@ -23,7 +23,9 @@ public class CourseResponse {
     private BigDecimal price;
     private CourseLevel level;
     private CourseStatus status;
+    private Long teacherId;
     private String teacherName;
+    private Long categoryId;
     private String categoryName;
     private Long enrollmentCount;
     private LocalDateTime createdAt;
@@ -37,7 +39,9 @@ public class CourseResponse {
                 .price(course.getPrice())
                 .level(course.getLevel())
                 .status(course.getStatus())
+                .teacherId(course.getTeacher().getId())
                 .teacherName(course.getTeacher().getFullName())
+                .categoryId(course.getCategory() != null ? course.getCategory().getId() : null)
                 .categoryName(course.getCategory() != null ? course.getCategory().getName() : null)
                 .enrollmentCount(enrollmentCount)
                 .createdAt(course.getCreatedAt())

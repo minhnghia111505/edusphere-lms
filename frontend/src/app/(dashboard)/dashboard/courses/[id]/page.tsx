@@ -15,7 +15,7 @@ import { formatPrice, formatDuration } from "@/lib/utils";
 import toast from "react-hot-toast";
 import {
   BookOpen, Clock, Users, PlayCircle, CheckCircle2,
-  Lock, Star, ChevronLeft, ArrowRight, Loader2
+  Lock, Star, ChevronLeft, ArrowRight, Loader2, Edit2
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 
@@ -75,10 +75,19 @@ export default function CourseDetailPage() {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
-      {/* Back */}
-      <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors">
-        <ChevronLeft className="h-4 w-4" /> Back to Courses
-      </Link>
+      {/* Top Actions */}
+      <div className="flex items-center justify-between">
+        <Link href="/dashboard/courses" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors">
+          <ChevronLeft className="h-4 w-4" /> Quay lại danh sách
+        </Link>
+        {user && (user.role === "ADMIN" || user.id === course.teacherId) && (
+          <Link href={`/dashboard/courses/${course.id}/edit`}>
+            <Button variant="outline" className="gap-2 border-brand-500/50 text-brand-400 hover:bg-brand-500/10">
+              <Edit2 className="h-4 w-4" /> Chỉnh sửa khóa học
+            </Button>
+          </Link>
+        )}
+      </div>
 
       {/* Hero */}
       <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-brand-900/60 to-purple-900/60 border border-brand-700/30">
@@ -114,17 +123,31 @@ export default function CourseDetailPage() {
             </div>
           </div>
 
-          {enrolled ? (
+          {/* Action area: only show Enroll to Students */}
+          {user && (user.role === "ADMIN" || user.id === course.teacherId) ? (
+            <div className="flex items-center gap-3">
+              <Link href={`/dashboard/manage/courses/${course.id}/lessons`}>
+                <Button variant="outline" className="gap-2 border-brand-500/40 text-brand-400 hover:bg-brand-500/10">
+                  Quản lý bài giảng
+                </Button>
+              </Link>
+              <Link href={`/dashboard/manage/courses/${course.id}/quiz`}>
+                <Button variant="outline" className="gap-2">
+                  Quản lý Quiz
+                </Button>
+              </Link>
+            </div>
+          ) : enrolled ? (
             <div className="space-y-3 max-w-sm">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-400">Your progress</span>
+                <span className="text-slate-400">Tiến độ học</span>
                 <span className="text-brand-400 font-semibold">{progress}%</span>
               </div>
               <Progress value={progress} className="h-2" />
               {lessons.length > 0 && (
                 <Link href={`/dashboard/lessons/${lessons.find(l => !l.isCompleted)?.id || lessons[0].id}`}>
                   <Button className="w-full gap-2">
-                    {completedLessons > 0 ? "Continue Learning" : "Start Learning"}
+                    {completedLessons > 0 ? "Tiếp tục học" : "Bắt đầu học"}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
@@ -136,7 +159,7 @@ export default function CourseDetailPage() {
                 {formatPrice(course.price)}
               </span>
               <Button onClick={handleEnroll} loading={enrolling} size="lg">
-                {enrolling ? "Enrolling..." : "Enroll Now"}
+                {enrolling ? "Đang đăng ký..." : "Đăng ký học"}
               </Button>
             </div>
           )}
@@ -147,15 +170,27 @@ export default function CourseDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            <span>Course Content</span>
+            <span>Nội dung khóa học</span>
             <span className="text-sm font-normal text-slate-400">
-              {completedLessons}/{lessons.length} completed
+              {completedLessons}/{lessons.length} hoàn thành
             </span>
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {lessons.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">No lessons yet</div>
+            <div className="p-8 text-center text-slate-500">
+              {user && (user.role === "ADMIN" || user.id === course.teacherId)
+                ? (
+                  <div>
+                    <p className="mb-3">Chưa có bài giảng nào. Hãy thêm bài giảng!</p>
+                    <Link href={`/dashboard/manage/courses/${course.id}/lessons/create`}>
+                      <Button size="sm" className="gap-2">Thêm bài giảng</Button>
+                    </Link>
+                  </div>
+                )
+                : "Chưa có bài giảng nào."
+              }
+            </div>
           ) : (
             <div className="divide-y divide-slate-700/50">
               {lessons.map((lesson, index) => {

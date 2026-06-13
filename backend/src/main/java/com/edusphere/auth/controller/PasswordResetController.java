@@ -49,11 +49,13 @@ public class PasswordResetController {
 
     // ===== POST /api/auth/reset-password =====
     @PostMapping("/reset-password")
-    @Operation(summary = "Step 3: Reset password with verified OTP")
+    @Operation(summary = "Step 3: Reset password — verifies OTP then updates password atomically")
     public ResponseEntity<ApiResponse<Void>> resetPassword(
             @Valid @RequestBody ResetPasswordRequest request) {
 
-        // Re-verify OTP before resetting (security: OTP is marked used after verify step)
+        // SECURITY FIX: Always verify OTP before resetting password.
+        // This prevents direct calls to this endpoint without a valid OTP.
+        otpService.verifyOtp(request.getEmail(), request.getOtpCode(), OtpType.FORGOT_PASSWORD);
         otpService.resetPassword(request.getEmail(), request.getNewPassword());
         return ResponseEntity.ok(ApiResponse.success("Password reset successfully. Please login."));
     }

@@ -40,8 +40,8 @@ export default function LoginPage() {
   return (
     <div>
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-white">Welcome back</h2>
-        <p className="text-slate-400 mt-2">Sign in to continue your learning journey</p>
+        <h2 className="text-3xl font-bold text-white">Chào mừng trở lại</h2>
+        <p className="text-slate-400 mt-2">Đăng nhập để tiếp tục hành trình học tập</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -65,12 +65,12 @@ export default function LoginPage() {
         {/* Password */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-slate-300">Password</label>
+            <label className="text-sm font-medium text-slate-300">Mật khẩu</label>
             <Link
               href="/forgot-password"
               className="text-xs text-brand-400 hover:text-brand-300 transition-colors"
             >
-              Forgot password?
+              Quên mật khẩu?
             </Link>
           </div>
           <div className="relative">
@@ -78,7 +78,7 @@ export default function LoginPage() {
             <input
               {...register("password")}
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
+              placeholder="Nhập mật khẩu"
               className="w-full pl-10 pr-11 py-3 rounded-xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
             />
             <button
@@ -103,10 +103,10 @@ export default function LoginPage() {
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Signing in...
+              Đang đăng nhập...
             </>
           ) : (
-            "Sign In"
+            "Đăng nhập"
           )}
         </button>
       </form>
@@ -117,7 +117,7 @@ export default function LoginPage() {
           <div className="w-full border-t border-slate-700" />
         </div>
         <div className="relative flex justify-center">
-          <span className="px-3 bg-surface-900 text-slate-500 text-xs">Don't have an account?</span>
+          <span className="px-3 bg-surface-900 text-slate-500 text-xs">Chưa có tài khoản?</span>
         </div>
       </div>
 
@@ -125,7 +125,7 @@ export default function LoginPage() {
         href="/register"
         className="block w-full py-3 rounded-xl border border-slate-700 hover:border-brand-500/50 text-center text-slate-300 hover:text-white font-medium transition-all duration-200"
       >
-        Create an account
+        Tạo tài khoản mới
       </Link>
     </div>
   );

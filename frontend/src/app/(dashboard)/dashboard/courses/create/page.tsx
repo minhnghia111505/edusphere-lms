@@ -62,12 +62,12 @@ export default function CreateCoursePage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
       <Link href="/dashboard/manage" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors">
-        <ChevronLeft className="h-4 w-4" /> Back to My Courses
+        <ChevronLeft className="h-4 w-4" /> Quay lại Quản lý Khóa học
       </Link>
 
       <div>
-        <h1 className="text-2xl font-bold text-white">Create New Course</h1>
-        <p className="text-slate-400 mt-1">Fill in the details to create your course</p>
+        <h1 className="text-2xl font-bold text-white">Tạo Khóa học mới</h1>
+        <p className="text-slate-400 mt-1">Điền thông tin chi tiết để tạo khóa học của bạn</p>
       </div>
 
       {/* Thumbnail preview */}
@@ -77,7 +77,7 @@ export default function CreateCoursePage() {
         ) : (
           <div className="text-center">
             <ImageIcon className="h-10 w-10 text-slate-600 mx-auto mb-2" />
-            <p className="text-slate-500 text-sm">Thumbnail preview</p>
+            <p className="text-slate-500 text-sm">Xem trước ảnh bìa</p>
           </div>
         )}
         {title && (
@@ -90,18 +90,18 @@ export default function CreateCoursePage() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {/* Title */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Course Title *</label>
+          <label className="text-sm font-medium text-slate-300">Tiêu đề khóa học *</label>
           <input {...register("title")} className={inputClass} placeholder="e.g. Complete Spring Boot Developer Course" />
           {errors.title && <p className="text-red-400 text-xs">{errors.title.message}</p>}
         </div>
 
         {/* Description */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Description *</label>
+          <label className="text-sm font-medium text-slate-300">Mô tả khóa học *</label>
           <textarea
             {...register("description")}
             rows={4}
-            placeholder="Describe what students will learn in this course..."
+            placeholder="Mô tả những gì học viên sẽ học được..."
             className={`${inputClass} resize-none`}
           />
           {errors.description && <p className="text-red-400 text-xs">{errors.description.message}</p>}
@@ -110,19 +110,19 @@ export default function CreateCoursePage() {
         {/* Row: Level + Category */}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-300">Level *</label>
+            <label className="text-sm font-medium text-slate-300">Cấp độ *</label>
             <select {...register("level")} className={inputClass}>
-              <option value="BEGINNER">Beginner</option>
-              <option value="INTERMEDIATE">Intermediate</option>
-              <option value="ADVANCED">Advanced</option>
+              <option value="BEGINNER">Cơ bản</option>
+              <option value="INTERMEDIATE">Trung bình</option>
+              <option value="ADVANCED">Nâng cao</option>
             </select>
             {errors.level && <p className="text-red-400 text-xs">{errors.level.message}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-300">Category *</label>
+            <label className="text-sm font-medium text-slate-300">Danh mục *</label>
             <select {...register("categoryId")} className={inputClass}>
-              <option value="">Select category</option>
+              <option value="">Chọn danh mục</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -133,7 +133,7 @@ export default function CreateCoursePage() {
 
         {/* Price */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Price (VND) — 0 for free</label>
+          <label className="text-sm font-medium text-slate-300">Giá tiền (VND) — nhập 0 nếu miễn phí</label>
           <div className="relative">
             <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
@@ -149,7 +149,7 @@ export default function CreateCoursePage() {
 
         {/* Thumbnail URL */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Thumbnail URL (optional)</label>
+          <label className="text-sm font-medium text-slate-300">Đường dẫn ảnh bìa (không bắt buộc)</label>
           <input
             {...register("thumbnailUrl")}
             className={inputClass}
@@ -160,10 +160,10 @@ export default function CreateCoursePage() {
 
         <div className="flex gap-3 pt-2">
           <Button type="submit" loading={saving} size="lg" className="flex-1">
-            Create Course
+            Tạo khóa học
           </Button>
           <Link href="/dashboard/manage">
-            <Button type="button" variant="outline" size="lg">Cancel</Button>
+            <Button type="button" variant="outline" size="lg">Hủy</Button>
           </Link>
         </div>
       </form>

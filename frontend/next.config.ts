@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "lh3.googleusercontent.com", // Google avatars
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com", // Mock data images
+      },
     ],
   },
   // Proxy API requests to backend during development

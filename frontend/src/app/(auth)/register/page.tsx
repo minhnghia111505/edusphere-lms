@@ -67,19 +67,19 @@ export default function RegisterPage() {
   return (
     <div>
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-white">Create account</h2>
-        <p className="text-slate-400 mt-2">Start your learning journey today</p>
+        <h2 className="text-3xl font-bold text-white">Tạo tài khoản mới</h2>
+        <p className="text-slate-400 mt-2">Bắt đầu hành trình học tập ngay hôm nay</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Full Name */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Full Name</label>
+          <label className="text-sm font-medium text-slate-300">Họ và tên</label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               {...register("fullName")}
-              placeholder="Nguyen Van A"
+              placeholder="Nguyễn Văn A"
               className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
             />
           </div>
@@ -103,13 +103,13 @@ export default function RegisterPage() {
 
         {/* Password */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Password</label>
+          <label className="text-sm font-medium text-slate-300">Mật khẩu</label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               {...register("password")}
               type={showPassword ? "text" : "password"}
-              placeholder="Create a strong password"
+              placeholder="Tạo mật khẩu mạnh"
               className="w-full pl-10 pr-11 py-3 rounded-xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
             />
             <button
@@ -146,13 +146,13 @@ export default function RegisterPage() {
 
         {/* Confirm Password */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Confirm Password</label>
+          <label className="text-sm font-medium text-slate-300">Xác nhận mật khẩu</label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               {...register("confirmPassword")}
               type="password"
-              placeholder="Repeat your password"
+              placeholder="Nhập lại mật khẩu"
               className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
             />
           </div>
@@ -169,10 +169,10 @@ export default function RegisterPage() {
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Creating account...
+              Đang tạo tài khoản...
             </>
           ) : (
-            "Create Account"
+            "Đăng ký"
           )}
         </button>
       </form>
@@ -182,7 +182,7 @@ export default function RegisterPage() {
           <div className="w-full border-t border-slate-700" />
         </div>
         <div className="relative flex justify-center">
-          <span className="px-3 bg-surface-900 text-slate-500 text-xs">Already have an account?</span>
+          <span className="px-3 bg-surface-900 text-slate-500 text-xs">Đã có tài khoản?</span>
         </div>
       </div>
 
@@ -190,7 +190,7 @@ export default function RegisterPage() {
         href="/login"
         className="block w-full py-3 rounded-xl border border-slate-700 hover:border-brand-500/50 text-center text-slate-300 hover:text-white font-medium transition-all"
       >
-        Sign in
+        Đăng nhập
       </Link>
     </div>
   );

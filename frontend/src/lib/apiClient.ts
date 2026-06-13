@@ -92,6 +92,11 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         clearTokens();
+        // FIX: Also clear auth cookies so Next.js middleware stops protecting routes
+        if (typeof document !== "undefined") {
+          document.cookie = "edusphere_authenticated=; path=/; max-age=0";
+          document.cookie = "edusphere_role=; path=/; max-age=0";
+        }
         if (typeof window !== "undefined") {
           window.location.href = "/login";
         }

@@ -53,8 +53,8 @@ export default function CoursesPage() {
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-white">Explore Courses</h1>
-        <p className="text-slate-400 mt-1">Discover and enroll in courses to advance your skills</p>
+        <h1 className="text-2xl font-bold text-white">Khám phá khóa học</h1>
+        <p className="text-slate-400 mt-1">Khám phá và đăng ký các khóa học để nâng cao kỹ năng</p>
       </div>
 
       {/* Filters */}
@@ -62,7 +62,7 @@ export default function CoursesPage() {
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input
-            placeholder="Search courses..."
+            placeholder="Tìm kiếm khóa học..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             className="pl-9"
@@ -73,7 +73,7 @@ export default function CoursesPage() {
             onClick={() => { setCategoryId(undefined); setPage(0); }}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${!categoryId ? "bg-brand-500 text-white" : "bg-slate-800 text-slate-400 hover:text-white"}`}
           >
-            All
+            Tất cả
           </button>
           {categories.map((cat) => (
             <button
@@ -90,7 +90,7 @@ export default function CoursesPage() {
       {/* Results count */}
       {courses && (
         <p className="text-sm text-slate-500">
-          {courses.totalElements} course{courses.totalElements !== 1 ? "s" : ""} found
+          Tìm thấy {courses.totalElements} khóa học
         </p>
       )}
 
@@ -104,8 +104,8 @@ export default function CoursesPage() {
       ) : courses?.content.length === 0 ? (
         <div className="text-center py-20">
           <BookOpen className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400 text-lg font-medium">No courses found</p>
-          <p className="text-slate-500 text-sm mt-1">Try adjusting your search or filters</p>
+          <p className="text-slate-400 text-lg font-medium">Không tìm thấy khóa học nào</p>
+          <p className="text-slate-500 text-sm mt-1">Hãy thử thay đổi từ khóa hoặc bộ lọc</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -141,7 +141,7 @@ export default function CoursesPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1 text-xs text-slate-500">
                       <Users className="h-3 w-3" />
-                      {course.enrollmentCount.toLocaleString()} students
+                      {course.enrollmentCount.toLocaleString()} học viên
                     </div>
                     <span className={`text-sm font-bold ${course.price === 0 ? "text-green-400" : "text-white"}`}>
                       {formatPrice(course.price)}
@@ -166,7 +166,7 @@ export default function CoursesPage() {
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-sm text-slate-400">
-            Page {page + 1} of {courses.totalPages}
+            Trang {page + 1} / {courses.totalPages}
           </span>
           <Button
             variant="outline"

@@ -33,7 +33,7 @@ export function Topbar({ title }: TopbarProps) {
       <div className="flex-1 max-w-xs relative hidden md:block ml-auto">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
         <Input
-          placeholder="Search courses..."
+          placeholder="Tìm kiếm khóa học..."
           className="pl-9 h-9 bg-surface-800/60 border-slate-700/50 text-sm"
         />
       </div>

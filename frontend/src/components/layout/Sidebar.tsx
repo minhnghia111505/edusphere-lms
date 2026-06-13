@@ -20,14 +20,14 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: "Dashboard",     href: "/dashboard",          icon: LayoutDashboard },
-  { label: "Courses",       href: "/dashboard/courses",   icon: BookOpen },
-  { label: "My Learning",   href: "/dashboard/learning",  icon: GraduationCap, roles: ["STUDENT"] },
-  { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
-  { label: "AI Assistant",  href: "/dashboard/chatbot",   icon: MessageSquare },
-  { label: "Certificates",  href: "/dashboard/certificates", icon: Award, roles: ["STUDENT"] },
-  { label: "Manage Courses",href: "/dashboard/manage",    icon: BarChart3, roles: ["TEACHER", "ADMIN"] },
-  { label: "Users",         href: "/dashboard/users",     icon: Users, roles: ["ADMIN"] },
+  { label: "Tổng quan",     href: "/dashboard",          icon: LayoutDashboard },
+  { label: "Khóa học",       href: "/dashboard/courses",   icon: BookOpen },
+  { label: "Đang học",   href: "/dashboard/learning",  icon: GraduationCap, roles: ["STUDENT"] },
+  { label: "Thông báo", href: "/dashboard/notifications", icon: Bell },
+  { label: "Trợ lý AI",  href: "/dashboard/chatbot",   icon: MessageSquare },
+  { label: "Chứng chỉ",  href: "/dashboard/certificates", icon: Award, roles: ["STUDENT"] },
+  { label: "Quản lý",href: "/dashboard/manage",    icon: BarChart3, roles: ["TEACHER", "ADMIN"] },
+  { label: "Người dùng",         href: "/dashboard/users",     icon: Users, roles: ["ADMIN"] },
 ];
 
 export function Sidebar() {
@@ -35,6 +35,7 @@ export function Sidebar() {
   const { user, logout } = useAuthStore();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const filtered = navItems.filter(
     (item) => !item.roles || (user && item.roles.includes(user.role))
@@ -90,7 +91,7 @@ export function Sidebar() {
             className="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 hover:bg-brand-500/20 transition-all text-sm font-medium"
           >
             <PlusCircle className="h-4 w-4" />
-            Create Course
+            Tạo khóa học
           </Link>
         </div>
       )}
@@ -109,9 +110,9 @@ export function Sidebar() {
           )}
           {!collapsed && (
             <button
-              onClick={() => logout()}
+              onClick={() => setShowLogoutModal(true)}
               className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all"
-              title="Logout"
+              title="Đăng xuất"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -162,6 +163,43 @@ export function Sidebar() {
             </button>
             <SidebarContent />
           </aside>
+        </div>
+      )}
+
+      {/* Logout Confirm Modal */}
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center">
+          <div 
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+            onClick={() => setShowLogoutModal(false)} 
+          />
+          <div className="relative bg-surface-900 border border-slate-700/50 p-6 rounded-2xl shadow-2xl w-full max-w-sm animate-fade-in mx-4">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center text-red-500 flex-shrink-0">
+                <LogOut className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-white">Xác nhận đăng xuất</h3>
+            </div>
+            <p className="text-sm text-slate-400 mb-6 pl-13">Bạn có chắc chắn muốn đăng xuất khỏi hệ thống EduSphere?</p>
+            <div className="flex justify-end gap-3">
+              <button 
+                onClick={() => setShowLogoutModal(false)}
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-surface-800 hover:text-white transition-all border border-slate-700/50"
+              >
+                Hủy bỏ
+              </button>
+              <button 
+                onClick={() => {
+                  logout().then(() => {
+                    window.location.href = "/login";
+                  });
+                }}
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition-all shadow-lg shadow-red-500/20 flex items-center gap-2"
+              >
+                Đăng xuất
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>

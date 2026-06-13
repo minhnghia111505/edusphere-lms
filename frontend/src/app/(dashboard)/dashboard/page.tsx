@@ -33,13 +33,24 @@ export default function DashboardPage() {
   useEffect(() => {
     async function load() {
       try {
-        const [enrollRes, coursesRes] = await Promise.all([
+        // Use allSettled so one failure doesn't crash the whole dashboard
+        const [enrollRes, coursesRes] = await Promise.allSettled([
           apiClient.get<{ data: { content: Enrollment[] } }>("/api/enrollments/my?size=6"),
           courseService.getPublishedCourses({ size: 4 }),
         ]);
-        const myEnrollments = enrollRes.data.data.content || [];
+
+        const myEnrollments =
+          enrollRes.status === "fulfilled"
+            ? (enrollRes.value.data.data?.content ?? [])
+            : [];
+
+        const featured =
+          coursesRes.status === "fulfilled"
+            ? (coursesRes.value.data.data?.content ?? [])
+            : [];
+
         setEnrollments(myEnrollments);
-        setFeaturedCourses(coursesRes.data.data.content);
+        setFeaturedCourses(featured);
 
         const completed = myEnrollments.filter((e) => e.completedAt).length;
         const avgProgress = myEnrollments.length
@@ -52,17 +63,20 @@ export default function DashboardPage() {
           certificates: completed,
           totalProgress: avgProgress,
         });
-      } catch {/* silently fail */}
-      finally { setLoading(false); }
+      } catch {
+        // ignore
+      } finally {
+        setLoading(false);
+      }
     }
     load();
   }, []);
 
   const statCards = [
-    { label: "Enrolled Courses", value: stats.enrolledCourses, icon: BookOpen,     color: "text-brand-400",  bg: "bg-brand-500/10",  border: "border-brand-500/20" },
-    { label: "Completed",        value: stats.completedCourses, icon: GraduationCap, color: "text-green-400",  bg: "bg-green-500/10",  border: "border-green-500/20" },
-    { label: "Certificates",     value: stats.certificates,     icon: Award,         color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20" },
-    { label: "Avg Progress",     value: `${stats.totalProgress}%`, icon: TrendingUp,  color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/20" },
+    { label: "Đã đăng ký", value: stats.enrolledCourses, icon: BookOpen,     color: "text-brand-400",  bg: "bg-brand-500/10",  border: "border-brand-500/20" },
+    { label: "Hoàn thành",        value: stats.completedCourses, icon: GraduationCap, color: "text-green-400",  bg: "bg-green-500/10",  border: "border-green-500/20" },
+    { label: "Chứng chỉ",     value: stats.certificates,     icon: Award,         color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20" },
+    { label: "Tiến độ TB",     value: `${stats.totalProgress}%`, icon: TrendingUp,  color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/20" },
   ];
 
   return (
@@ -73,17 +87,17 @@ export default function DashboardPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 text-brand-300 text-sm font-medium mb-2">
             <Sparkles className="h-4 w-4" />
-            Welcome back!
+            Chào mừng trở lại!
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">
-            Hello, {user?.fullName?.split(" ")[0]} 👋
+            Chào {user?.fullName?.split(" ")[0]} 👋
           </h1>
           <p className="text-slate-400 mb-6 max-w-md">
-            Continue your learning journey. You have {stats.enrolledCourses - stats.completedCourses} course{stats.enrolledCourses - stats.completedCourses !== 1 ? "s" : ""} in progress.
+            Tiếp tục hành trình học tập. Bạn có {stats.enrolledCourses - stats.completedCourses} khóa học đang dang dở.
           </p>
           <Link href="/dashboard/courses">
             <Button className="gap-2">
-              Explore Courses <ArrowRight className="h-4 w-4" />
+              Khám phá khóa học <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
         </div>
@@ -108,9 +122,9 @@ export default function DashboardPage() {
         {/* Continue Learning */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">Continue Learning</h2>
+            <h2 className="text-lg font-semibold text-white">Tiếp tục học</h2>
             <Link href="/dashboard/learning" className="text-sm text-brand-400 hover:text-brand-300 transition-colors">
-              View all
+              Xem tất cả
             </Link>
           </div>
 
@@ -124,9 +138,9 @@ export default function DashboardPage() {
             <Card>
               <CardContent className="p-8 text-center">
                 <BookOpen className="h-10 w-10 text-slate-600 mx-auto mb-3" />
-                <p className="text-slate-400 mb-4">No courses enrolled yet</p>
+                <p className="text-slate-400 mb-4">Chưa đăng ký khóa học nào</p>
                 <Link href="/dashboard/courses">
-                  <Button size="sm">Browse Courses</Button>
+                  <Button size="sm">Tìm khóa học</Button>
                 </Link>
               </CardContent>
             </Card>
@@ -145,7 +159,7 @@ export default function DashboardPage() {
                             {enrollment.course.title}
                           </h3>
                           <Badge variant={enrollment.completedAt ? "success" : "default"} className="flex-shrink-0">
-                            {enrollment.completedAt ? "Done" : `${enrollment.progress}%`}
+                            {enrollment.completedAt ? "Xong" : `${enrollment.progress}%`}
                           </Badge>
                         </div>
                         <Progress value={enrollment.progress} className="h-1.5 mb-1" />
@@ -171,7 +185,7 @@ export default function DashboardPage() {
 
         {/* Recommended Courses */}
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-white">Recommended</h2>
+          <h2 className="text-lg font-semibold text-white">Đề xuất</h2>
           <div className="space-y-3">
             {featuredCourses.map((course) => (
               <Link key={course.id} href={`/dashboard/courses/${course.id}`}>
@@ -183,7 +197,7 @@ export default function DashboardPage() {
                     <div className="flex items-center justify-between text-xs text-slate-500">
                       <span>{course.teacherName}</span>
                       <Badge variant={course.price === 0 ? "success" : "outline"}>
-                        {course.price === 0 ? "Free" : `$${course.price}`}
+                        {course.price === 0 ? "Miễn phí" : `${course.price}đ`}
                       </Badge>
                     </div>
                   </CardContent>
@@ -193,7 +207,7 @@ export default function DashboardPage() {
           </div>
           <Link href="/dashboard/courses">
             <Button variant="outline" className="w-full gap-2">
-              All Courses <ArrowRight className="h-4 w-4" />
+              Tất cả khóa học <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
         </div>

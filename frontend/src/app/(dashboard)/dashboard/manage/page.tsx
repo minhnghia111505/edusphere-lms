@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/utils";
 import toast from "react-hot-toast";
 import {
   PlusCircle, BookOpen, Users, Eye, Edit2, Trash2,
-  Globe, FileText, Loader2, BarChart3, TrendingUp
+  Globe, FileText, Loader2, BarChart3, TrendingUp, ListVideo
 } from "lucide-react";
 
 const STATUS_BADGE: Record<string, "default" | "success" | "secondary"> = {
@@ -135,7 +135,7 @@ export default function ManageCoursesPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
                     {course.status === "DRAFT" && (
                       <Button
                         size="sm"
@@ -144,16 +144,21 @@ export default function ManageCoursesPage() {
                         loading={publishing === course.id}
                         className="gap-1.5"
                       >
-                        <Globe className="h-3.5 w-3.5" /> Publish
+                        <Globe className="h-3.5 w-3.5" /> Xuất bản
                       </Button>
                     )}
+                    <Link href={`/dashboard/manage/courses/${course.id}/lessons`}>
+                      <Button size="sm" variant="outline" className="gap-1.5 border-brand-500/30 text-brand-400 hover:bg-brand-500/10" title="Quản lý bài giảng">
+                        <ListVideo className="h-3.5 w-3.5" /> Bài giảng
+                      </Button>
+                    </Link>
                     <Link href={`/dashboard/courses/${course.id}`}>
-                      <Button size="icon-sm" variant="ghost" title="View">
+                      <Button size="icon-sm" variant="ghost" title="Xem khóa học">
                         <Eye className="h-4 w-4" />
                       </Button>
                     </Link>
                     <Link href={`/dashboard/courses/${course.id}/edit`}>
-                      <Button size="icon-sm" variant="ghost" title="Edit">
+                      <Button size="icon-sm" variant="ghost" title="Sửa thông tin">
                         <Edit2 className="h-4 w-4" />
                       </Button>
                     </Link>
@@ -162,7 +167,7 @@ export default function ManageCoursesPage() {
                       variant="ghost"
                       className="text-slate-500 hover:text-red-400 hover:bg-red-500/10"
                       onClick={() => handleDelete(course.id)}
-                      title="Delete"
+                      title="Xóa khóa học"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

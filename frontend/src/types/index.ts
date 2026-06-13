@@ -71,7 +71,9 @@ export interface Course {
   price: number;
   level: CourseLevel;
   status: CourseStatus;
+  teacherId: number;
   teacherName: string;
+  categoryId?: number;
   categoryName?: string;
   enrollmentCount: number;
   createdAt: string;
