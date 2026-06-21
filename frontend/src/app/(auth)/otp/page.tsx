@@ -41,14 +41,14 @@ export default function OtpPage() {
   const handleVerify = async () => {
     const code = otp.join("");
     if (code.length !== 6) {
-      toast.error("Please enter the complete 6-digit OTP");
+      toast.error("Vui lòng nhập đủ 6 số OTP");
       return;
     }
 
     setLoading(true);
     try {
       await authService.verifyOtp(email, code);
-      toast.success("OTP verified successfully!");
+      toast.success("Xác thực OTP thành công!");
 
       if (mode === "forgot") {
         router.push(`/reset-password?email=${email}&otp=${code}`);
@@ -66,7 +66,7 @@ export default function OtpPage() {
     setResending(true);
     try {
       await authService.resendOtp(email);
-      toast.success("A new OTP has been sent to your email");
+      toast.success("Mã OTP mới đã được gửi tới email của bạn");
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
     } catch {
@@ -85,9 +85,9 @@ export default function OtpPage() {
       </div>
 
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-white">Check your email</h2>
+        <h2 className="text-3xl font-bold text-white">Kiểm tra email của bạn</h2>
         <p className="text-slate-400 mt-2 text-sm">
-          We sent a 6-digit code to{" "}
+          Chúng tôi đã gửi mã 6 số tới{" "}
           <span className="text-brand-400 font-medium">{email}</span>
         </p>
       </div>
@@ -122,10 +122,10 @@ export default function OtpPage() {
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Verifying...
+            Đang xác thực...
           </>
         ) : (
-          "Verify OTP"
+          "Xác thực OTP"
         )}
       </button>
 
@@ -139,7 +139,7 @@ export default function OtpPage() {
         ) : (
           <RotateCcw className="h-4 w-4" />
         )}
-        Resend OTP
+        Gửi lại mã OTP
       </button>
     </div>
   );

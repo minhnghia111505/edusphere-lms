@@ -45,14 +45,14 @@ export default function NotificationsPage() {
     <div className="space-y-6 animate-fade-in max-w-2xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Notifications</h1>
+          <h1 className="text-2xl font-bold text-white">Thông báo</h1>
           {unread > 0 && (
-            <p className="text-sm text-slate-400 mt-1">{unread} unread</p>
+            <p className="text-sm text-slate-400 mt-1">{unread} chưa đọc</p>
           )}
         </div>
         {unread > 0 && (
           <Button variant="ghost" size="sm" onClick={handleMarkAll} className="gap-2">
-            <CheckCheck className="h-4 w-4" /> Mark all read
+            <CheckCheck className="h-4 w-4" /> Đánh dấu tất cả đã đọc
           </Button>
         )}
       </div>
@@ -65,7 +65,7 @@ export default function NotificationsPage() {
         <Card>
           <CardContent className="py-16 text-center">
             <Bell className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-400">No notifications yet</p>
+            <p className="text-slate-400">Chưa có thông báo nào</p>
           </CardContent>
         </Card>
       ) : (

@@ -15,12 +15,12 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 
 const schema = z.object({
-  title: z.string().min(5, "Title must be at least 5 characters").max(200),
-  description: z.string().min(20, "Description must be at least 20 characters").max(2000),
-  price: z.coerce.number().min(0, "Price must be 0 or more"),
+  title: z.string().min(5, "Tiêu đề phải có ít nhất 5 ký tự").max(200),
+  description: z.string().min(20, "Mô tả phải có ít nhất 20 ký tự").max(2000),
+  price: z.coerce.number().min(0, "Giá phải từ 0 trở lên"),
   level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
-  categoryId: z.coerce.number().min(1, "Please select a category"),
-  thumbnailUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  categoryId: z.coerce.number().min(1, "Vui lòng chọn danh mục"),
+  thumbnailUrl: z.string().url("Đường dẫn không hợp lệ").optional().or(z.literal("")),
 });
 
 type CreateCourseForm = z.infer<typeof schema>;
@@ -51,7 +51,7 @@ export default function CreateCoursePage() {
         ...data,
         thumbnailUrl: data.thumbnailUrl || undefined,
       });
-      toast.success("Course created successfully!");
+      toast.success("Tạo khóa học thành công!");
       router.push(`/dashboard/courses/${res.data.data.id}`);
     } catch {/* */}
     finally { setSaving(false); }
@@ -91,7 +91,7 @@ export default function CreateCoursePage() {
         {/* Title */}
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-slate-300">Tiêu đề khóa học *</label>
-          <input {...register("title")} className={inputClass} placeholder="e.g. Complete Spring Boot Developer Course" />
+          <input {...register("title")} className={inputClass} placeholder="Ví dụ: Khóa học lập trình Spring Boot từ A-Z" />
           {errors.title && <p className="text-red-400 text-xs">{errors.title.message}</p>}
         </div>
 

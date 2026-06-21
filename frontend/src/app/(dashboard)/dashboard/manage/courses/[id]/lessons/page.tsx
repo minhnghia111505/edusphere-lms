@@ -180,10 +180,10 @@ export default function ManageLessonsPage() {
                     </div>
 
                     {/* Free/Paid indicator */}
-                    <div className="flex-shrink-0">
+                    <div className="flex-shrink-0" title={lesson.isFree ? "Học viên có thể xem miễn phí" : "Chỉ dành cho học viên đã đăng ký"}>
                       {lesson.isFree
-                        ? <Eye className="h-4 w-4 text-green-400" title="Học viên có thể xem miễn phí" />
-                        : <EyeOff className="h-4 w-4 text-slate-600" title="Chỉ dành cho học viên đã đăng ký" />
+                        ? <Eye className="h-4 w-4 text-green-400" />
+                        : <EyeOff className="h-4 w-4 text-slate-600" />
                       }
                     </div>
 

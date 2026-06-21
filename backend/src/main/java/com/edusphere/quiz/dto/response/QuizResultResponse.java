@@ -10,7 +10,8 @@ import java.util.List;
 /**
  * Response DTO for quiz result after submission.
  */
-@Getter @Builder
+@Getter
+@Builder
 public class QuizResultResponse {
 
     private Long attemptId;
@@ -24,12 +25,16 @@ public class QuizResultResponse {
     private LocalDateTime submittedAt;
     private List<QuestionResultDetail> questionResults;
 
-    @Getter @Builder
+    @Getter
+    @Builder
     public static class QuestionResultDetail {
         private Long questionId;
         private String questionContent;
         private Boolean isCorrect;
-        private List<Long> correctAnswerIds;
-        private List<Long> selectedAnswerIds;
+        private List<Long>   correctAnswerIds;
+        private List<Long>   selectedAnswerIds;
+        /** Human-readable text of correct answers — so frontend doesn't need to show raw IDs */
+        private List<String> correctAnswerTexts;
+        private List<String> selectedAnswerTexts;
     }
 }

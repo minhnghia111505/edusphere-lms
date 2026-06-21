@@ -8,6 +8,7 @@ import java.util.List;
 @Repository
 public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> {
     List<QuizAttempt> findByUserIdAndQuizIdOrderByStartedAtDesc(Long userId, Long quizId);
+    List<QuizAttempt> findByQuizId(Long quizId);
     long countByUserId(Long userId);
     long countByUserIdAndPassedTrue(Long userId);
 }

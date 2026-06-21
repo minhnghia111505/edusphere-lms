@@ -15,6 +15,27 @@ import {
   FileText, Type, Video, BookOpen
 } from "lucide-react";
 
+// Convert any YouTube URL variant to an embed URL, return null for non-YouTube links
+function getYouTubeEmbed(url: string): string | null {
+  try {
+    const u = new URL(url);
+    let videoId: string | null = null;
+    if (u.hostname.includes("youtube.com")) {
+      videoId = u.searchParams.get("v");
+      // Handle /embed/... and /shorts/... paths
+      if (!videoId) {
+        const match = u.pathname.match(/\/(embed|shorts)\/([^/?]+)/);
+        if (match) videoId = match[2];
+      }
+    } else if (u.hostname === "youtu.be") {
+      videoId = u.pathname.slice(1).split("?")[0];
+    }
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function LessonPlayerPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -99,13 +120,25 @@ export default function LessonPlayerPage() {
           {/* Video player */}
           {lesson.contentType === "VIDEO" && lesson.videoUrl && (
             <div className="relative rounded-2xl overflow-hidden bg-black aspect-video">
-              <video
-                ref={videoRef}
-                src={lesson.videoUrl}
-                controls
-                className="w-full h-full"
-                autoPlay={false}
-              />
+              {getYouTubeEmbed(lesson.videoUrl) ? (
+                // YouTube video — use iframe to embed properly
+                <iframe
+                  src={getYouTubeEmbed(lesson.videoUrl)!}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title={lesson.title}
+                />
+              ) : (
+                // Direct file (Cloudinary, etc.) — use native HTML5 video with progress tracking
+                <video
+                  ref={videoRef}
+                  src={lesson.videoUrl}
+                  controls
+                  className="w-full h-full"
+                  autoPlay={false}
+                />
+              )}
             </div>
           )}
 
@@ -153,11 +186,11 @@ export default function LessonPlayerPage() {
             <CardContent className="p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="flex items-center gap-2 mb-3">
                     <Badge variant={lesson.isCompleted ? "success" : "secondary"}>
-                      {lesson.isCompleted ? "✓ Completed" : lesson.contentType}
+                      {lesson.isCompleted ? "✓ Hoàn thành" : lesson.contentType}
                     </Badge>
-                    {lesson.isFree && <Badge variant="outline">Free Preview</Badge>}
+                    {lesson.isFree && <Badge variant="outline">Xem trước miễn phí</Badge>}
                   </div>
                   <h1 className="text-xl font-bold text-white mb-2">{lesson.title}</h1>
                   {lesson.description && (
@@ -167,7 +200,7 @@ export default function LessonPlayerPage() {
                 {!lesson.isCompleted && (
                   <Button onClick={markComplete} className="flex-shrink-0 gap-2">
                     <CheckCircle2 className="h-4 w-4" />
-                    Mark Complete
+                    Đánh dấu hoàn thành
                   </Button>
                 )}
               </div>
@@ -176,7 +209,7 @@ export default function LessonPlayerPage() {
               {lesson.contentType === "VIDEO" && lesson.duration > 0 && (
                 <div className="mt-4 pt-4 border-t border-slate-700/50">
                   <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-                    <span>Watch progress</span>
+                    <span>Tiến độ xem</span>
                     <span>{formatDuration(lesson.watchedSeconds)} / {formatDuration(lesson.duration)}</span>
                   </div>
                   <Progress value={(lesson.watchedSeconds / lesson.duration) * 100} className="h-1.5" />
@@ -210,7 +243,7 @@ export default function LessonPlayerPage() {
         <div className="hidden xl:block w-72 flex-shrink-0">
           <div className="sticky top-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">Course Lessons</h3>
+              <h3 className="text-sm font-semibold text-white">Danh sách bài giảng</h3>
               <span className="text-xs text-slate-500">
                 {allLessons.filter(l => l.isCompleted).length}/{allLessons.length}
               </span>

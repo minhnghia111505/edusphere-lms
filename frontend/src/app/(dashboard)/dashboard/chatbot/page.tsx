@@ -20,7 +20,7 @@ export default function ChatbotPage() {
     {
       id: "welcome",
       role: "ASSISTANT",
-      content: "Hi! I'm **EduBot**, your AI learning assistant 🎓\n\nI can help you:\n- Understand course concepts\n- Answer questions about lessons\n- Explain difficult topics\n- Summarize content\n\nHow can I help you today?",
+      content: "Xin chào! Tôi là **EduBot**, trợ lý học tập AI của bạn 🎓\n\nTôi có thể giúp bạn:\n- Hiểu rõ các khái niệm trong khóa học\n- Giải đáp các câu hỏi về bài giảng\n- Giải thích các chủ đề khó\n- Tóm tắt nội dung\n\nHôm nay tôi có thể giúp gì cho bạn?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -53,7 +53,7 @@ export default function ChatbotPage() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { id: "err" + Date.now(), role: "ASSISTANT", content: "Sorry, I encountered an error. Please try again." },
+        { id: "err" + Date.now(), role: "ASSISTANT", content: "Xin lỗi, tôi đã gặp lỗi. Vui lòng thử lại sau." },
       ]);
     } finally {
       setLoading(false);
@@ -72,7 +72,7 @@ export default function ChatbotPage() {
     setMessages([{
       id: "welcome-new",
       role: "ASSISTANT",
-      content: "Chat cleared! How can I help you? 😊",
+      content: "Đã xóa lịch sử trò chuyện! Tôi có thể giúp gì cho bạn? 😊",
     }]);
     setSessionId(undefined);
   };
@@ -86,9 +86,9 @@ export default function ChatbotPage() {
   };
 
   const suggestions = [
-    "Explain what is Spring Boot",
-    "What is REST API?",
-    "How does JWT authentication work?",
+    "Spring Boot là gì?",
+    "REST API là gì?",
+    "Xác thực JWT hoạt động như thế nào?",
   ];
 
   return (
@@ -108,7 +108,7 @@ export default function ChatbotPage() {
           </div>
         </div>
         <Button variant="ghost" size="sm" onClick={clearChat} className="gap-2">
-          <RotateCcw className="h-4 w-4" /> Clear
+          <RotateCcw className="h-4 w-4" /> Xóa
         </Button>
       </div>
 
@@ -189,7 +189,7 @@ export default function ChatbotPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask EduBot anything... (Enter to send, Shift+Enter for new line)"
+            placeholder="Hỏi EduBot bất cứ điều gì... (Nhấn Enter để gửi, Shift+Enter để xuống dòng)"
             rows={1}
             className="w-full px-4 py-3 rounded-2xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all resize-none scrollbar-thin text-sm"
             style={{ maxHeight: "120px" }}

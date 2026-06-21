@@ -28,7 +28,7 @@ export function formatDuration(seconds: number): string {
 
 /** Format price — 0 = Free */
 export function formatPrice(price: number): string {
-  if (price === 0) return "Free";
+  if (price === 0) return "Miễn phí";
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: "VND",

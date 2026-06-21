@@ -12,8 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import apiClient from "@/lib/apiClient";
 import toast from "react-hot-toast";
 import {
-  ChevronLeft, Plus, Trash2, CheckCircle2, Circle,
-  Clock, Trophy, BarChart3, PlusCircle, Loader2, AlertCircle, X
+  ChevronLeft, Plus, Trash2, Clock, Trophy, BarChart3, PlusCircle, Loader2, X, Edit2
 } from "lucide-react";
 
 type AnswerDraft = { content: string; isCorrect: boolean };
@@ -42,9 +41,12 @@ export default function ManageQuizPage() {
   const { user } = useAuthStore();
 
   const [course, setCourse] = useState<Course | null>(null);
-  const [existingQuizzes, setExistingQuizzes] = useState<Quiz[]>([]);
+  const [existingQuizzes, setExistingQuizzes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // Form mode
+  const [editingQuizId, setEditingQuizId] = useState<number | null>(null);
 
   // Quiz form state
   const [title, setTitle] = useState("");
@@ -53,29 +55,82 @@ export default function ManageQuizPage() {
   const [passScore, setPassScore] = useState(70);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [courseRes, quizzesRes] = await Promise.all([
-          courseService.getCourseById(Number(id)),
-          apiClient.get(`/api/courses/${id}/quizzes`),
-        ]);
-        const c = courseRes.data.data;
-        if (user && user.role !== "ADMIN" && user.id !== c.teacherId) {
-          toast.error("Bạn không có quyền quản lý quiz của khóa học này");
-          router.push("/dashboard/manage");
-          return;
-        }
-        setCourse(c);
-        setExistingQuizzes(quizzesRes.data.data || []);
-      } catch {
+  const loadData = async () => {
+    try {
+      const [courseRes, quizzesRes] = await Promise.all([
+        courseService.getCourseById(Number(id)),
+        apiClient.get(`/api/courses/${id}/quizzes`),
+      ]);
+      const c = courseRes.data.data;
+      if (user && user.role !== "ADMIN" && user.id !== c.teacherId) {
+        toast.error("Bạn không có quyền quản lý quiz của khóa học này");
         router.push("/dashboard/manage");
-      } finally {
-        setLoading(false);
+        return;
       }
+      setCourse(c);
+      setExistingQuizzes(quizzesRes.data.data || []);
+    } catch {
+      router.push("/dashboard/manage");
+    } finally {
+      setLoading(false);
     }
-    if (user) load();
+  };
+
+  useEffect(() => {
+    if (user) loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, user, router]);
+
+  const resetForm = () => {
+    setEditingQuizId(null);
+    setTitle("");
+    setDescription("");
+    setTimeLimit(30);
+    setPassScore(70);
+    setQuestions([emptyQuestion()]);
+  };
+
+  const loadQuizForEdit = async (quizId: number) => {
+    try {
+      const res = await apiClient.get(`/api/quizzes/${quizId}/detail`);
+      const qz = res.data.data;
+      setEditingQuizId(qz.id);
+      setTitle(qz.title);
+      setDescription(qz.description || "");
+      setTimeLimit(qz.timeLimit || 30);
+      setPassScore(qz.passScore || 70);
+      
+      if (qz.questions && qz.questions.length > 0) {
+        setQuestions(qz.questions.map((q: any) => ({
+          content: q.content,
+          type: q.type || "SINGLE_CHOICE",
+          points: q.points || 1,
+          answers: q.answers.map((a: any) => ({
+            content: a.content,
+            isCorrect: a.isCorrect
+          }))
+        })));
+      } else {
+        setQuestions([emptyQuestion()]);
+      }
+      toast.success("Đã tải bài kiểm tra để chỉnh sửa");
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    } catch (e) {
+      toast.error("Không thể tải chi tiết bài kiểm tra");
+    }
+  };
+
+  const handleDelete = async (quizId: number) => {
+    if (!window.confirm("Bạn có chắc chắn muốn xóa bài kiểm tra này? Tất cả kết quả của học viên cũng sẽ bị xóa!")) return;
+    try {
+      await apiClient.delete(`/api/quizzes/${quizId}`);
+      toast.success("Đã xóa bài kiểm tra");
+      if (editingQuizId === quizId) resetForm();
+      loadData();
+    } catch (e) {
+      toast.error("Không thể xóa bài kiểm tra");
+    }
+  };
 
   const addQuestion = () => setQuestions(q => [...q, emptyQuestion()]);
 
@@ -92,7 +147,6 @@ export default function ManageQuizPage() {
       if (i !== qi) return question;
       const answers = question.answers.map((ans, j) => {
         if (j !== ai) {
-          // If SINGLE_CHOICE and marking isCorrect, unmark others
           if (field === "isCorrect" && value === true && question.type === "SINGLE_CHOICE") {
             return { ...ans, isCorrect: false };
           }
@@ -123,7 +177,7 @@ export default function ManageQuizPage() {
 
     setSaving(true);
     try {
-      await apiClient.post(`/api/courses/${id}/quizzes`, {
+      const payload = {
         title,
         description,
         timeLimit,
@@ -138,9 +192,19 @@ export default function ManageQuizPage() {
             isCorrect: a.isCorrect,
           })),
         })),
-      });
-      toast.success("Quiz đã được tạo thành công!");
-      router.push(`/dashboard/manage/courses/${id}/lessons`);
+      };
+
+      if (editingQuizId) {
+        await apiClient.put(`/api/quizzes/${editingQuizId}`, payload);
+        toast.success("Đã cập nhật bài kiểm tra!");
+      } else {
+        await apiClient.post(`/api/courses/${id}/quizzes`, payload);
+        toast.success("Bài kiểm tra đã được tạo thành công!");
+      }
+      
+      resetForm();
+      loadData();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       // handled by interceptor
     } finally {
@@ -150,14 +214,14 @@ export default function ManageQuizPage() {
 
   const inputClass = "w-full px-4 py-3 rounded-xl bg-surface-900 border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all";
 
-  if (loading) return (
+  if (loading && !course) return (
     <div className="flex items-center justify-center min-h-[400px]">
       <Loader2 className="h-8 w-8 text-brand-400 animate-spin" />
     </div>
   );
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
       {/* Header */}
       <div className="flex items-center gap-3">
         <Link href={`/dashboard/manage/courses/${id}/lessons`} className="p-2 rounded-xl hover:bg-slate-800 transition-colors">
@@ -165,56 +229,73 @@ export default function ManageQuizPage() {
         </Link>
         <div>
           <p className="text-xs text-slate-500">{course?.title}</p>
-          <h1 className="text-xl font-bold text-white">Quản lý Quiz</h1>
+          <h1 className="text-xl font-bold text-white">Quản lý bài kiểm tra (Quiz)</h1>
         </div>
       </div>
 
       {/* Existing quizzes */}
       {existingQuizzes.length > 0 && (
-        <div className="space-y-2">
-          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide">Quiz hiện có</h2>
-          {existingQuizzes.map(quiz => (
-            <Card key={quiz.id} className="border-green-500/20">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center flex-shrink-0">
-                  <BarChart3 className="h-5 w-5 text-brand-400" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-white text-sm">{quiz.title}</p>
-                  <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5">
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {quiz.timeLimit || 30} phút</span>
-                    <span className="flex items-center gap-1"><Trophy className="h-3 w-3" /> Điểm đỗ: {quiz.passScore}%</span>
+        <div className="space-y-3">
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide">Bài kiểm tra hiện có ({existingQuizzes.length})</h2>
+          <div className="grid gap-3">
+            {existingQuizzes.map(quiz => (
+              <Card key={quiz.id} className="border-brand-500/20 hover:border-brand-500/50 transition-colors">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                    <BarChart3 className="h-6 w-6 text-brand-400" />
                   </div>
-                </div>
-                <Badge variant="success">Đã tạo</Badge>
-              </CardContent>
-            </Card>
-          ))}
+                  <div className="flex-1">
+                    <p className="font-semibold text-white text-base">{quiz.title}</p>
+                    <div className="flex items-center gap-4 text-xs text-slate-500 mt-1">
+                      <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {quiz.timeLimit || 30} phút</span>
+                      <span className="flex items-center gap-1"><Trophy className="h-3.5 w-3.5" /> Điểm đỗ: {quiz.passScore}%</span>
+                      <span className="flex items-center gap-1"><PlusCircle className="h-3.5 w-3.5" /> {quiz.questionCount || 0} câu hỏi</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <Button size="sm" variant="outline" onClick={() => loadQuizForEdit(quiz.id)} className="gap-2">
+                      <Edit2 className="h-3.5 w-3.5" /> Sửa
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => handleDelete(quiz.id)} className="gap-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border-0">
+                      <Trash2 className="h-3.5 w-3.5" /> Xóa
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Create new quiz form */}
-      <Card>
+      {/* Create / Edit quiz form */}
+      <Card className={editingQuizId ? "border-amber-500/30" : "border-slate-800"}>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <PlusCircle className="h-5 w-5 text-brand-400" />
-            Tạo Quiz mới
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {editingQuizId ? <Edit2 className="h-5 w-5 text-amber-400" /> : <PlusCircle className="h-5 w-5 text-brand-400" />}
+              {editingQuizId ? "Chỉnh sửa bài kiểm tra" : "Tạo bài kiểm tra mới"}
+            </div>
+            {editingQuizId && (
+              <Button size="sm" variant="ghost" onClick={resetForm} className="text-slate-400 hover:text-white">
+                Hủy sửa
+              </Button>
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Quiz metadata */}
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-1.5">
-              <label className="text-sm font-medium text-slate-300">Tiêu đề Quiz *</label>
+              <label className="text-sm font-medium text-slate-300">Tiêu đề *</label>
               <input value={title} onChange={e => setTitle(e.target.value)} className={inputClass} placeholder="Ví dụ: Kiểm tra cuối chương 1" />
             </div>
             <div className="col-span-2 space-y-1.5">
               <label className="text-sm font-medium text-slate-300">Mô tả</label>
-              <textarea value={description} onChange={e => setDescription(e.target.value)} rows={2} className={`${inputClass} resize-none`} placeholder="Mô tả nội dung quiz..." />
+              <textarea value={description} onChange={e => setDescription(e.target.value)} rows={2} className={`${inputClass} resize-none`} placeholder="Mô tả nội dung bài kiểm tra..." />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-300">Thời gian (phút)</label>
-              <input type="number" value={timeLimit} onChange={e => setTimeLimit(Number(e.target.value))} min={5} max={180} className={inputClass} />
+              <label className="text-sm font-medium text-slate-300">Thời gian làm bài (phút)</label>
+              <input type="number" value={timeLimit} onChange={e => setTimeLimit(Number(e.target.value))} min={1} max={180} className={inputClass} />
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-slate-300">Điểm đỗ (%)</label>
@@ -268,7 +349,7 @@ export default function ManageQuizPage() {
                     </div>
                   </div>
                   {questions.length > 1 && (
-                    <button onClick={() => removeQuestion(qi)} className="p-1.5 rounded-lg hover:bg-red-500/10 hover:text-red-400 text-slate-600 transition-all flex-shrink-0 mt-0.5">
+                    <button onClick={() => removeQuestion(qi)} className="p-1.5 rounded-lg hover:bg-red-500/10 hover:text-red-400 text-slate-600 transition-all flex-shrink-0 mt-0.5" title="Xóa câu hỏi này">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   )}
@@ -319,10 +400,10 @@ export default function ManageQuizPage() {
           {/* Submit */}
           <div className="flex gap-3 pt-2 border-t border-slate-700/50">
             <Button onClick={handleSubmit} loading={saving} size="lg" className="flex-1">
-              Tạo Quiz
+              {editingQuizId ? "Lưu thay đổi" : "Tạo bài kiểm tra"}
             </Button>
             <Link href={`/dashboard/manage/courses/${id}/lessons`}>
-              <Button variant="outline" size="lg">Hủy</Button>
+              <Button variant="outline" size="lg">Quay lại bài giảng</Button>
             </Link>
           </div>
         </CardContent>

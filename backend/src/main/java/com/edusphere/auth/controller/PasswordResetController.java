@@ -42,8 +42,8 @@ public class PasswordResetController {
     @Operation(summary = "Step 2: Verify OTP code")
     public ResponseEntity<ApiResponse<Void>> verifyOtp(
             @Valid @RequestBody VerifyOtpRequest request) {
-
-        otpService.verifyOtp(request.getEmail(), request.getOtpCode(), OtpType.FORGOT_PASSWORD);
+        // Only verify, do not mark as used yet
+        otpService.verifyOtp(request.getEmail(), request.getOtpCode(), OtpType.FORGOT_PASSWORD, false);
         return ResponseEntity.ok(ApiResponse.success("OTP verified successfully"));
     }
 
@@ -55,7 +55,8 @@ public class PasswordResetController {
 
         // SECURITY FIX: Always verify OTP before resetting password.
         // This prevents direct calls to this endpoint without a valid OTP.
-        otpService.verifyOtp(request.getEmail(), request.getOtpCode(), OtpType.FORGOT_PASSWORD);
+        // We mark it as used here since this is the final step.
+        otpService.verifyOtp(request.getEmail(), request.getOtpCode(), OtpType.FORGOT_PASSWORD, true);
         otpService.resetPassword(request.getEmail(), request.getNewPassword());
         return ResponseEntity.ok(ApiResponse.success("Password reset successfully. Please login."));
     }

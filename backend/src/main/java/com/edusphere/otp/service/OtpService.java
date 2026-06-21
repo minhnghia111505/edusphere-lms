@@ -53,10 +53,10 @@ public class OtpService {
             return;
         }
 
-        // Invalidate previous OTPs
-        otpRepository.invalidateAllByEmailAndType(email, OtpType.FORGOT_PASSWORD);
-
-        // Generate and save new OTP
+        // FIX: Save the new OTP FIRST to get its generated ID.
+        // Then invalidate OLD OTPs by excluding the new one's ID.
+        // This prevents the bulk UPDATE from accidentally setting is_used=true
+        // on the new OTP within the same Hibernate transaction/session.
         String code = generateOtpCode();
         Otp otp = Otp.builder()
                 .email(email)
@@ -66,7 +66,10 @@ public class OtpService {
                 .expiresAt(LocalDateTime.now().plusMinutes(otpExpirationMinutes))
                 .build();
 
-        otpRepository.save(otp);
+        Otp savedOtp = otpRepository.save(otp);
+
+        // Invalidate all OLD OTPs (excluding the one we just created)
+        otpRepository.invalidateOldOtps(email, OtpType.FORGOT_PASSWORD, savedOtp.getId());
 
         // Send email asynchronously
         emailService.sendForgotPasswordEmail(email, code, otpExpirationMinutes);
@@ -77,19 +80,32 @@ public class OtpService {
      * Step 2: Verify OTP code.
      */
     @Transactional
-    public void verifyOtp(String email, String code, OtpType type) {
-        Otp otp = otpRepository.findValidOtp(email, type)
-                .orElseThrow(() -> new BadRequestException(
-                        "Invalid or expired OTP. Please request a new one."));
+    public void verifyOtp(String email, String code, OtpType type, boolean markAsUsed) {
+        LocalDateTime now = LocalDateTime.now();
+        log.info("[OTP-VERIFY] Checking OTP — email={}, type={}, inputCode={}, now={}",
+                email, type, code, now);
+
+        Otp otp = otpRepository.findValidOtp(email, type, now)
+                .orElseThrow(() -> {
+                    log.warn("[OTP-VERIFY] No valid OTP found in DB for email={}, type={}, now={}",
+                            email, type, now);
+                    return new BadRequestException("Invalid or expired OTP. Please request a new one.");
+                });
+
+        log.info("[OTP-VERIFY] Found OTP — id={}, storedCode={}, expiresAt={}, isUsed={}",
+                otp.getId(), otp.getOtpCode(), otp.getExpiresAt(), otp.getIsUsed());
 
         if (!otp.getOtpCode().equals(code)) {
+            log.warn("[OTP-VERIFY] Code mismatch — expected={}, got={}", otp.getOtpCode(), code);
             throw new BadRequestException("Incorrect OTP code.");
         }
 
-        // Mark as used
-        otp.setIsUsed(true);
-        otpRepository.save(otp);
-        log.info("OTP verified successfully for: {}", email);
+        if (markAsUsed) {
+            otp.setIsUsed(true);
+            otpRepository.save(otp);
+            log.info("[OTP-VERIFY] OTP marked as used — id={}", otp.getId());
+        }
+        log.info("[OTP-VERIFY] OTP verified OK for email={} (markAsUsed={})", email, markAsUsed);
     }
 
     /**
@@ -115,8 +131,7 @@ public class OtpService {
             return; // Silent fail for security
         }
 
-        otpRepository.invalidateAllByEmailAndType(email, type);
-
+        // FIX: Same pattern — save new OTP first, then invalidate old ones excluding the new id.
         String code = generateOtpCode();
         Otp otp = Otp.builder()
                 .email(email)
@@ -126,7 +141,11 @@ public class OtpService {
                 .expiresAt(LocalDateTime.now().plusMinutes(otpExpirationMinutes))
                 .build();
 
-        otpRepository.save(otp);
+        Otp savedOtp = otpRepository.save(otp);
+
+        // Invalidate all OLD OTPs (excluding the new one)
+        otpRepository.invalidateOldOtps(email, type, savedOtp.getId());
+
         emailService.sendForgotPasswordEmail(email, code, otpExpirationMinutes);
         log.info("OTP resent to: {}", email);
     }

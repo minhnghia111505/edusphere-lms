@@ -6,7 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { courseService } from "@/services/courseService";
 import { lessonService } from "@/services/lessonService";
-import { Course, Lesson } from "@/types";
+import { Course, Lesson, Quiz } from "@/types";
+import apiClient from "@/lib/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { formatPrice, formatDuration } from "@/lib/utils";
 import toast from "react-hot-toast";
 import {
   BookOpen, Clock, Users, PlayCircle, CheckCircle2,
-  Lock, Star, ChevronLeft, ArrowRight, Loader2, Edit2
+  Lock, Star, ChevronLeft, ArrowRight, Loader2, Edit2, Trophy, BarChart3
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 
@@ -25,6 +26,7 @@ export default function CourseDetailPage() {
   const { user } = useAuthStore();
   const [course, setCourse] = useState<Course | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
@@ -32,12 +34,14 @@ export default function CourseDetailPage() {
   useEffect(() => {
     async function load() {
       try {
-        const [courseRes, lessonsRes] = await Promise.all([
+        const [courseRes, lessonsRes, quizzesRes] = await Promise.all([
           courseService.getCourseById(Number(id)),
           lessonService.getLessonsByCourse(Number(id)),
+          apiClient.get(`/api/courses/${id}/quizzes`)
         ]);
         setCourse(courseRes.data.data);
         setLessons(lessonsRes.data.data);
+        setQuizzes(quizzesRes.data.data || []);
         // Check if some lessons have progress (enrolled indicator)
         setEnrolled(lessonsRes.data.data.some((l) => l.watchedSeconds > 0 || l.isCompleted));
       } catch {
@@ -115,11 +119,11 @@ export default function CourseDetailPage() {
             </div>
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-brand-400" />
-              {course.enrollmentCount.toLocaleString()} students
+              {course.enrollmentCount.toLocaleString()} học viên
             </div>
             <div className="flex items-center gap-2">
               <Star className="h-4 w-4 text-yellow-400" />
-              By {course.teacherName}
+              Giảng viên: {course.teacherName}
             </div>
           </div>
 
@@ -237,6 +241,56 @@ export default function CourseDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Quizzes list */}
+      {quizzes.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-brand-400" />
+              Bài kiểm tra (Quiz)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-slate-700/50">
+              {quizzes.map((quiz, index) => {
+                const accessible = enrolled;
+                return (
+                  <div
+                    key={quiz.id}
+                    className={`flex items-center gap-4 px-6 py-4 transition-colors ${
+                      accessible ? "hover:bg-slate-800/40 cursor-pointer group" : "opacity-60 cursor-not-allowed"
+                    }`}
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                      <BarChart3 className="h-5 w-5 text-brand-400" />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-white text-sm group-hover:text-brand-400 transition-colors">
+                        {quiz.title}
+                      </p>
+                      <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
+                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {quiz.timeLimit || 30} phút</span>
+                        <span className="flex items-center gap-1"><Trophy className="h-3 w-3" /> Điểm đỗ: {quiz.passScore}%</span>
+                        <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {quiz.questionCount || 0} câu hỏi</span>
+                      </div>
+                    </div>
+
+                    {accessible ? (
+                      <Button onClick={() => router.push(`/dashboard/quiz/${quiz.id}`)} variant="outline" size="sm" className="gap-2 group-hover:bg-brand-500 group-hover:text-white group-hover:border-brand-500 transition-all">
+                        Làm bài <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    ) : (
+                      <Lock className="h-4 w-4 text-slate-500" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

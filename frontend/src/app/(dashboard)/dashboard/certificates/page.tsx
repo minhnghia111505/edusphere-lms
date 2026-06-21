@@ -15,15 +15,15 @@ export default function CertificatesPage() {
   useEffect(() => {
     certificateService.getMyCertificates()
       .then((res) => setCerts(res.data.data))
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, []);
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-white">My Certificates</h1>
-        <p className="text-slate-400 mt-1">Your earned certificates of completion</p>
+        <h1 className="text-2xl font-bold text-white">Chứng chỉ của tôi</h1>
+        <p className="text-slate-400 mt-1">Danh sách các chứng chỉ bạn đã đạt được</p>
       </div>
 
       {loading ? (
@@ -34,8 +34,8 @@ export default function CertificatesPage() {
         <Card>
           <CardContent className="py-20 text-center">
             <Award className="h-14 w-14 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-300 text-lg font-medium mb-2">No certificates yet</p>
-            <p className="text-slate-500 text-sm">Complete a course to earn your first certificate!</p>
+            <p className="text-slate-300 text-lg font-medium mb-2">Chưa có chứng chỉ nào</p>
+            <p className="text-slate-500 text-sm">Hoàn thành khóa học để nhận chứng chỉ đầu tiên nhé!</p>
           </CardContent>
         </Card>
       ) : (
@@ -47,10 +47,10 @@ export default function CertificatesPage() {
                   <Award className="h-7 w-7 text-yellow-400" />
                 </div>
                 <h3 className="text-base font-semibold text-white mb-1 line-clamp-2">
-                  {cert.course.title}
+                  {cert.course?.title || "Khóa học không xác định"}
                 </h3>
-                <p className="text-sm text-slate-500 mb-1">by {cert.course.teacherName}</p>
-                <p className="text-xs text-slate-600 mb-4">Issued {formatDate(cert.issuedAt)}</p>
+                <p className="text-sm text-slate-500 mb-1">bởi {cert.course?.teacherName || "Chưa cập nhật"}</p>
+                <p className="text-xs text-slate-600 mb-4">Cấp ngày {formatDate(cert.issuedAt)}</p>
                 <div className="flex gap-2">
                   <a
                     href={cert.certificateUrl}
@@ -59,7 +59,7 @@ export default function CertificatesPage() {
                     className="flex-1"
                   >
                     <Button variant="outline" size="sm" className="w-full gap-1.5">
-                      <ExternalLink className="h-3.5 w-3.5" /> View
+                      <ExternalLink className="h-3.5 w-3.5" /> Xem
                     </Button>
                   </a>
                   <a href={cert.certificateUrl} download>

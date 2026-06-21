@@ -15,23 +15,23 @@ import toast from "react-hot-toast";
 import { User, Lock, Camera, Save, Loader2 } from "lucide-react";
 
 const profileSchema = z.object({
-  fullName: z.string().min(2, "Name must be at least 2 characters"),
-  bio: z.string().max(300, "Bio max 300 characters").optional(),
+  fullName: z.string().min(2, "Tên phải có ít nhất 2 ký tự"),
+  bio: z.string().max(300, "Giới thiệu tối đa 300 ký tự").optional(),
 });
 
 const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Current password required"),
+    currentPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại"),
     newPassword: z
       .string()
-      .min(8)
-      .regex(/[A-Z]/, "Must contain uppercase")
-      .regex(/[a-z]/, "Must contain lowercase")
-      .regex(/\d/, "Must contain a number"),
+      .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
+      .regex(/[A-Z]/, "Phải có ít nhất một chữ hoa")
+      .regex(/[a-z]/, "Phải có ít nhất một chữ thường")
+      .regex(/\d/, "Phải có ít nhất một chữ số"),
     confirmPassword: z.string(),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Mật khẩu xác nhận không khớp",
     path: ["confirmPassword"],
   });
 
@@ -62,7 +62,7 @@ export default function ProfilePage() {
     try {
       const res = await apiClient.put("/api/users/profile", data);
       updateUser(res.data.data);
-      toast.success("Profile updated successfully!");
+      toast.success("Đã cập nhật thông tin cá nhân!");
     } catch {/* handled */}
     finally { setSavingProfile(false); }
   };
@@ -74,7 +74,7 @@ export default function ProfilePage() {
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
-      toast.success("Password changed successfully!");
+      toast.success("Đã đổi mật khẩu thành công!");
       passwordForm.reset();
     } catch {/* handled */}
     finally { setSavingPassword(false); }
@@ -108,7 +108,7 @@ export default function ProfilePage() {
                   {user?.role}
                 </Badge>
                 <span className="text-xs text-slate-500">
-                  Member since {user?.createdAt ? formatDate(user.createdAt) : "—"}
+                  Thành viên từ {user?.createdAt ? formatDate(user.createdAt) : "—"}
                 </span>
               </div>
             </div>
@@ -129,7 +129,7 @@ export default function ProfilePage() {
             }`}
           >
             {tab === "profile" ? <User className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-            {tab === "profile" ? "Profile" : "Security"}
+            {tab === "profile" ? "Thông tin" : "Bảo mật"}
           </button>
         ))}
       </div>
@@ -138,13 +138,13 @@ export default function ProfilePage() {
       {activeTab === "profile" && (
         <Card>
           <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
+            <CardTitle>Thông tin cá nhân</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={profileForm.handleSubmit(onSaveProfile)} className="space-y-5">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-slate-300">Full Name</label>
-                <Input {...profileForm.register("fullName")} placeholder="Your full name" />
+                <label className="text-sm font-medium text-slate-300">Họ và tên</label>
+                <Input {...profileForm.register("fullName")} placeholder="Nhập họ và tên" />
                 {profileForm.formState.errors.fullName && (
                   <p className="text-red-400 text-xs">{profileForm.formState.errors.fullName.message}</p>
                 )}
@@ -153,15 +153,15 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-slate-300">Email</label>
                 <Input value={user?.email || ""} disabled className="opacity-50 cursor-not-allowed" />
-                <p className="text-xs text-slate-500">Email cannot be changed</p>
+                <p className="text-xs text-slate-500">Email không thể thay đổi</p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-slate-300">Bio</label>
+                <label className="text-sm font-medium text-slate-300">Giới thiệu</label>
                 <textarea
                   {...profileForm.register("bio")}
                   rows={3}
-                  placeholder="Tell us a bit about yourself..."
+                  placeholder="Giới thiệu vài điều về bản thân..."
                   className="w-full px-4 py-3 rounded-xl bg-surface-900 border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all resize-none"
                 />
                 {profileForm.formState.errors.bio && (
@@ -170,7 +170,7 @@ export default function ProfilePage() {
               </div>
 
               <Button type="submit" loading={savingProfile} className="gap-2">
-                <Save className="h-4 w-4" /> Save Changes
+                <Save className="h-4 w-4" /> Lưu thay đổi
               </Button>
             </form>
           </CardContent>
@@ -181,15 +181,17 @@ export default function ProfilePage() {
       {activeTab === "security" && (
         <Card>
           <CardHeader>
-            <CardTitle>Change Password</CardTitle>
+            <CardTitle>Đổi mật khẩu</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={passwordForm.handleSubmit(onChangePassword)} className="space-y-5">
-              {(["currentPassword", "newPassword", "confirmPassword"] as const).map((field) => (
+              {([
+                { field: "currentPassword", label: "Mật khẩu hiện tại" },
+                { field: "newPassword",     label: "Mật khẩu mới" },
+                { field: "confirmPassword", label: "Xác nhận mật khẩu" },
+              ] as const).map(({ field, label }) => (
                 <div key={field} className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-300 capitalize">
-                    {field.replace(/([A-Z])/g, " $1").trim()}
-                  </label>
+                  <label className="text-sm font-medium text-slate-300">{label}</label>
                   <Input
                     {...passwordForm.register(field)}
                     type="password"
@@ -203,7 +205,7 @@ export default function ProfilePage() {
                 </div>
               ))}
               <Button type="submit" loading={savingPassword} className="gap-2">
-                <Lock className="h-4 w-4" /> Update Password
+                <Lock className="h-4 w-4" /> Cập nhật mật khẩu
               </Button>
             </form>
           </CardContent>

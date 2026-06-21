@@ -34,6 +34,15 @@ export interface User {
   createdAt: string;
 }
 
+export interface UserStats {
+  totalUsers: number;
+  totalAdmins: number;
+  totalTeachers: number;
+  totalStudents: number;
+  newUsersThisMonth: number;
+}
+
+
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
@@ -214,3 +223,40 @@ export interface ChatResponse {
   role: "ASSISTANT";
   createdAt: string;
 }
+
+// ===== Learning Path =====
+
+export interface LearningPathCourseItem {
+  courseId: number;
+  courseTitle: string;
+  courseThumbnailUrl?: string;
+  teacherName: string;
+  orderNumber: number;
+  isEnrolled: boolean;
+  isCompleted: boolean;
+  progressPercent: number;
+}
+
+export interface LearningPath {
+  id: number;
+  title: string;
+  description?: string;
+  thumbnailUrl?: string;
+  isPublished: boolean;
+  creatorId: number;
+  creatorName: string;
+  totalCourses: number;
+  createdAt: string;
+  progressPercent?: number;
+  completedCourses?: number;
+  courses: LearningPathCourseItem[];
+}
+
+export interface LearningPathRequest {
+  title: string;
+  description?: string;
+  thumbnailUrl?: string;
+  isPublished?: boolean;
+  courseIds?: number[];
+}
+

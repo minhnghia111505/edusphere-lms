@@ -8,7 +8,7 @@ import { cn, getInitials } from "@/lib/utils";
 import {
   LayoutDashboard, BookOpen, GraduationCap, Bell,
   MessageSquare, Award, Settings, LogOut, Menu, X,
-  ChevronLeft, Users, BarChart3, PlusCircle
+  ChevronLeft, Users, BarChart3, PlusCircle, Map
 } from "lucide-react";
 
 interface NavItem {
@@ -23,11 +23,13 @@ const navItems: NavItem[] = [
   { label: "Tổng quan",     href: "/dashboard",          icon: LayoutDashboard },
   { label: "Khóa học",       href: "/dashboard/courses",   icon: BookOpen },
   { label: "Đang học",   href: "/dashboard/learning",  icon: GraduationCap, roles: ["STUDENT"] },
+  { label: "Lộ trình",    href: "/dashboard/paths",     icon: Map, roles: ["STUDENT"] },
   { label: "Thông báo", href: "/dashboard/notifications", icon: Bell },
   { label: "Trợ lý AI",  href: "/dashboard/chatbot",   icon: MessageSquare },
   { label: "Chứng chỉ",  href: "/dashboard/certificates", icon: Award, roles: ["STUDENT"] },
   { label: "Quản lý",href: "/dashboard/manage",    icon: BarChart3, roles: ["TEACHER", "ADMIN"] },
-  { label: "Người dùng",         href: "/dashboard/users",     icon: Users, roles: ["ADMIN"] },
+  { label: "Lộ trình",  href: "/dashboard/manage/paths", icon: Map, roles: ["TEACHER", "ADMIN"] },
+  { label: "Người dùng",  href: "/dashboard/admin/users", icon: Users, roles: ["ADMIN"] },
 ];
 
 export function Sidebar() {

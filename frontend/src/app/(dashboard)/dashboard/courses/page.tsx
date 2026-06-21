@@ -18,6 +18,12 @@ const LEVEL_COLORS = {
   ADVANCED:     "destructive",
 } as const;
 
+const LEVEL_LABEL: Record<string, string> = {
+  BEGINNER: "Cơ bản",
+  INTERMEDIATE: "Trung bình",
+  ADVANCED: "Nâng cao"
+};
+
 export default function CoursesPage() {
   const [courses, setCourses] = useState<PageResponse<Course> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -128,7 +134,7 @@ export default function CoursesPage() {
                   )}
                   <div className="absolute top-2 right-2">
                     <Badge variant={LEVEL_COLORS[course.level]}>
-                      {course.level}
+                      {LEVEL_LABEL[course.level] || course.level}
                     </Badge>
                   </div>
                 </div>

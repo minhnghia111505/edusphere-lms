@@ -20,6 +20,18 @@ const STATUS_BADGE: Record<string, "default" | "success" | "secondary"> = {
   ARCHIVED:  "secondary",
 };
 
+const STATUS_LABEL: Record<string, string> = {
+  PUBLISHED: "Đã xuất bản",
+  DRAFT: "Bản nháp",
+  ARCHIVED: "Đã lưu trữ",
+};
+
+const LEVEL_LABEL: Record<string, string> = {
+  BEGINNER: "Cơ bản",
+  INTERMEDIATE: "Trung bình",
+  ADVANCED: "Nâng cao"
+};
+
 export default function ManageCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,17 +49,17 @@ export default function ManageCoursesPage() {
     try {
       const res = await courseService.publishCourse(id);
       setCourses((prev) => prev.map((c) => c.id === id ? { ...c, status: "PUBLISHED" } : c));
-      toast.success("Course published successfully!");
+      toast.success("Khóa học đã được xuất bản!");
     } catch {/* */}
     finally { setPublishing(null); }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this course?")) return;
+    if (!confirm("Bạn có chắc chắn muốn xóa khóa học này không?")) return;
     try {
       await courseService.deleteCourse(id);
       setCourses((prev) => prev.filter((c) => c.id !== id));
-      toast.success("Course deleted");
+      toast.success("Đã xóa khóa học");
     } catch {/* */}
   };
 
@@ -59,12 +71,12 @@ export default function ManageCoursesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Manage Courses</h1>
-          <p className="text-slate-400 mt-1">Create and manage your courses</p>
+          <h1 className="text-2xl font-bold text-white">Quản lý khóa học</h1>
+          <p className="text-slate-400 mt-1">Tạo và quản lý các khóa học của bạn</p>
         </div>
         <Link href="/dashboard/courses/create">
           <Button className="gap-2">
-            <PlusCircle className="h-4 w-4" /> New Course
+            <PlusCircle className="h-4 w-4" /> Thêm khóa học
           </Button>
         </Link>
       </div>
@@ -72,9 +84,9 @@ export default function ManageCoursesPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total Courses",  value: courses.length,  icon: BookOpen,   color: "text-brand-400",  bg: "bg-brand-500/10" },
-          { label: "Published",      value: published,        icon: Globe,      color: "text-green-400",  bg: "bg-green-500/10" },
-          { label: "Total Students", value: totalStudents,    icon: Users,      color: "text-purple-400", bg: "bg-purple-500/10" },
+          { label: "Tổng số khóa học",  value: courses.length,  icon: BookOpen,   color: "text-brand-400",  bg: "bg-brand-500/10" },
+          { label: "Đã xuất bản",      value: published,        icon: Globe,      color: "text-green-400",  bg: "bg-green-500/10" },
+          { label: "Tổng số học viên", value: totalStudents,    icon: Users,      color: "text-purple-400", bg: "bg-purple-500/10" },
         ].map((s) => (
           <Card key={s.label} className="hover:border-brand-500/20 transition-all">
             <CardContent className="p-5 flex items-center gap-4">
@@ -99,10 +111,10 @@ export default function ManageCoursesPage() {
         <Card>
           <CardContent className="py-20 text-center">
             <BookOpen className="h-14 w-14 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-300 text-lg font-medium mb-2">No courses yet</p>
-            <p className="text-slate-500 text-sm mb-6">Create your first course to get started</p>
+            <p className="text-slate-300 text-lg font-medium mb-2">Chưa có khóa học nào</p>
+            <p className="text-slate-500 text-sm mb-6">Tạo khóa học đầu tiên của bạn để bắt đầu</p>
             <Link href="/dashboard/courses/create">
-              <Button className="gap-2"><PlusCircle className="h-4 w-4" /> Create Course</Button>
+              <Button className="gap-2"><PlusCircle className="h-4 w-4" /> Tạo khóa học</Button>
             </Link>
           </CardContent>
         </Card>
@@ -121,15 +133,15 @@ export default function ManageCoursesPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <h3 className="text-sm font-semibold text-white truncate">{course.title}</h3>
-                      <Badge variant={STATUS_BADGE[course.status]}>{course.status}</Badge>
-                      <Badge variant="secondary">{course.level}</Badge>
+                      <Badge variant={STATUS_BADGE[course.status]}>{STATUS_LABEL[course.status] || course.status}</Badge>
+                      <Badge variant="secondary">{LEVEL_LABEL[course.level] || course.level}</Badge>
                     </div>
                     <div className="flex items-center gap-4 text-xs text-slate-500">
                       <span className="flex items-center gap-1">
-                        <Users className="h-3 w-3" /> {course.enrollmentCount} students
+                        <Users className="h-3 w-3" /> {course.enrollmentCount} học viên
                       </span>
                       <span className="flex items-center gap-1">
-                        <FileText className="h-3 w-3" /> Created {formatDate(course.createdAt)}
+                        <FileText className="h-3 w-3" /> Đã tạo {formatDate(course.createdAt)}
                       </span>
                     </div>
                   </div>

@@ -11,7 +11,7 @@ import { authService } from "@/services/authService";
 import toast from "react-hot-toast";
 
 const schema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().email("Email không hợp lệ"),
 });
 type ForgotForm = z.infer<typeof schema>;
 
@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     try {
       await authService.forgotPassword(data.email);
-      toast.success("OTP sent! Check your email.");
+      toast.success("Mã OTP đã được gửi! Vui lòng kiểm tra email.");
       router.push(`/otp?email=${encodeURIComponent(data.email)}&mode=forgot`);
     } catch {
       // handled
@@ -45,15 +45,15 @@ export default function ForgotPasswordPage() {
       </div>
 
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-white">Forgot password?</h2>
+        <h2 className="text-3xl font-bold text-white">Quên mật khẩu?</h2>
         <p className="text-slate-400 mt-2 text-sm">
-          Enter your email and we'll send you an OTP to reset your password.
+          Nhập email của bạn, chúng tôi sẽ gửi mã OTP để đặt lại mật khẩu.
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Email Address</label>
+          <label className="text-sm font-medium text-slate-300">Địa chỉ Email</label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
           className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-500/25"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {loading ? "Sending OTP..." : "Send OTP"}
+          {loading ? "Đang gửi..." : "Gửi mã OTP"}
         </button>
       </form>
 
@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
         className="flex items-center justify-center gap-2 mt-6 text-slate-400 hover:text-slate-300 transition-colors text-sm"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to sign in
+        Quay lại đăng nhập
       </Link>
     </div>
   );

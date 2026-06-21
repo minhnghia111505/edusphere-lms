@@ -11,18 +11,18 @@ import { useAuthStore } from "@/store/authStore";
 
 const registerSchema = z
   .object({
-    fullName: z.string().min(2, "Name must be at least 2 characters").max(100),
-    email: z.string().email("Invalid email address"),
+    fullName: z.string().min(2, "Tên phải có ít nhất 2 ký tự").max(100),
+    email: z.string().email("Email không hợp lệ"),
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-      .regex(/\d/, "Password must contain at least one number"),
+      .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
+      .regex(/[A-Z]/, "Mật khẩu phải chứa ít nhất một chữ hoa")
+      .regex(/[a-z]/, "Mật khẩu phải chứa ít nhất một chữ thường")
+      .regex(/\d/, "Mật khẩu phải chứa ít nhất một chữ số"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Mật khẩu không khớp",
     path: ["confirmPassword"],
   });
 
@@ -44,10 +44,10 @@ export default function RegisterPage() {
 
   // Password strength
   const strength = [
-    { label: "8+ chars", met: password.length >= 8 },
-    { label: "Uppercase", met: /[A-Z]/.test(password) },
-    { label: "Lowercase", met: /[a-z]/.test(password) },
-    { label: "Number",    met: /\d/.test(password) },
+    { label: "8+ ký tự", met: password.length >= 8 },
+    { label: "Chữ hoa", met: /[A-Z]/.test(password) },
+    { label: "Chữ thường", met: /[a-z]/.test(password) },
+    { label: "Chữ số",    met: /\d/.test(password) },
   ];
   const strengthScore = strength.filter((s) => s.met).length;
 

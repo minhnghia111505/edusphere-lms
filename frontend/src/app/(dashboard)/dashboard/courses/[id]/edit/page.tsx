@@ -19,7 +19,7 @@ const schema = z.object({
   price: z.coerce.number().min(0, "Giá tiền không hợp lệ"),
   level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
   categoryId: z.coerce.number().min(1, "Vui lòng chọn danh mục"),
-  thumbnailUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  thumbnailUrl: z.string().url("Đường dẫn không hợp lệ").optional().or(z.literal("")),
 });
 
 type EditCourseForm = z.infer<typeof schema>;
@@ -143,7 +143,7 @@ export default function EditCoursePage() {
         {/* Title */}
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-slate-300">Tiêu đề khóa học *</label>
-          <input {...register("title")} className={inputClass} placeholder="e.g. Complete Spring Boot Developer Course" />
+          <input {...register("title")} className={inputClass} placeholder="Ví dụ: Khóa học lập trình Spring Boot từ A-Z" />
           {errors.title && <p className="text-red-400 text-xs">{errors.title.message}</p>}
         </div>
 

@@ -13,14 +13,14 @@ const schema = z
   .object({
     newPassword: z
       .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Must contain uppercase")
-      .regex(/[a-z]/, "Must contain lowercase")
-      .regex(/\d/, "Must contain a number"),
+      .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
+      .regex(/[A-Z]/, "Phải chứa chữ hoa")
+      .regex(/[a-z]/, "Phải chứa chữ thường")
+      .regex(/\d/, "Phải chứa chữ số"),
     confirmPassword: z.string(),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Mật khẩu không khớp",
     path: ["confirmPassword"],
   });
 
@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
     try {
       await authService.resetPassword(email, otp, data.newPassword);
       setDone(true);
-      toast.success("Password reset successfully!");
+      toast.success("Đặt lại mật khẩu thành công!");
       setTimeout(() => router.push("/login"), 2000);
     } catch {
       // handled
@@ -62,8 +62,8 @@ export default function ResetPasswordPage() {
             <CheckCircle2 className="h-10 w-10 text-green-400" />
           </div>
         </div>
-        <h2 className="text-3xl font-bold text-white mb-2">Password Reset!</h2>
-        <p className="text-slate-400">Redirecting you to login...</p>
+        <h2 className="text-3xl font-bold text-white mb-2">Đã đặt lại mật khẩu!</h2>
+        <p className="text-slate-400">Đang chuyển hướng về trang đăng nhập...</p>
       </div>
     );
   }
@@ -77,19 +77,19 @@ export default function ResetPasswordPage() {
       </div>
 
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-white">Reset password</h2>
-        <p className="text-slate-400 mt-2 text-sm">Enter your new password below.</p>
+        <h2 className="text-3xl font-bold text-white">Đặt lại mật khẩu</h2>
+        <p className="text-slate-400 mt-2 text-sm">Nhập mật khẩu mới của bạn bên dưới.</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">New Password</label>
+          <label className="text-sm font-medium text-slate-300">Mật khẩu mới</label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               {...register("newPassword")}
               type={showPw ? "text" : "password"}
-              placeholder="Enter new password"
+              placeholder="Nhập mật khẩu mới"
               className="w-full pl-10 pr-11 py-3 rounded-xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
             />
             <button
@@ -104,13 +104,13 @@ export default function ResetPasswordPage() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-slate-300">Confirm Password</label>
+          <label className="text-sm font-medium text-slate-300">Xác nhận mật khẩu</label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               {...register("confirmPassword")}
               type="password"
-              placeholder="Confirm new password"
+              placeholder="Nhập lại mật khẩu mới"
               className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
             />
           </div>
@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
           className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-500/25"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {loading ? "Resetting..." : "Reset Password"}
+          {loading ? "Đang xử lý..." : "Đặt lại mật khẩu"}
         </button>
       </form>
     </div>
