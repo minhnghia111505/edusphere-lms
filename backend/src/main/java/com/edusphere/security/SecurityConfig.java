@@ -41,7 +41,8 @@ public class SecurityConfig {
             "/swagger-ui.html",
             "/v3/api-docs/**",
             "/actuator/health",
-            "/ws/**"            // WebSocket endpoint
+            "/ws/**",                          // WebSocket endpoint
+            "/api/payments/vnpay-return"       // VNPay redirect (no JWT header)
     };
 
     @Bean

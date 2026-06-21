@@ -161,6 +161,11 @@ public class CourseService {
             throw new BadRequestException("This course is not available for enrollment");
         }
 
+        // Chặn ghi danh trực tiếp khóa học có phí (phải đi qua thanh toán)
+        if (course.getPrice() != null && course.getPrice().compareTo(java.math.BigDecimal.ZERO) > 0) {
+            throw new BadRequestException("Khóa học này có phí. Vui lòng thanh toán để ghi danh.");
+        }
+
         if (enrollmentRepository.existsByUserIdAndCourseId(student.getId(), courseId)) {
             throw new BadRequestException("You are already enrolled in this course");
         }

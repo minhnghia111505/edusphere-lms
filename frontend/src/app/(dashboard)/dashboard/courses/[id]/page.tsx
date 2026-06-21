@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { courseService } from "@/services/courseService";
 import { lessonService } from "@/services/lessonService";
+import { paymentService } from "@/services/paymentService";
 import { Course, Lesson, Quiz } from "@/types";
 import apiClient from "@/lib/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +30,7 @@ export default function CourseDetailPage() {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
 
   useEffect(() => {
@@ -58,9 +60,22 @@ export default function CourseDetailPage() {
     try {
       await courseService.enrollCourse(Number(id));
       setEnrolled(true);
-      toast.success("Enrolled successfully! Start learning now.");
+      toast.success("Đăng ký thành công! Bắt đầu học ngay nhé.");
     } catch {/* handled */}
     finally { setEnrolling(false); }
+  };
+
+  const handleBuy = async () => {
+    setPaying(true);
+    try {
+      const res = await paymentService.createPaymentUrl(Number(id));
+      const url = res.data.data.paymentUrl;
+      window.location.href = url; // Redirect sang VNPay
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err.response?.data?.message || "Không thể khởi tạo thanh toán");
+      setPaying(false);
+    }
   };
 
   const totalDuration = lessons.reduce((s, l) => s + l.duration, 0);
@@ -158,13 +173,32 @@ export default function CourseDetailPage() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-4">
-              <span className={`text-3xl font-bold ${course.price === 0 ? "text-green-400" : "text-white"}`}>
-                {formatPrice(course.price)}
-              </span>
-              <Button onClick={handleEnroll} loading={enrolling} size="lg">
-                {enrolling ? "Đang đăng ký..." : "Đăng ký học"}
-              </Button>
+            <div className="flex items-center gap-4 flex-wrap">
+              {course.price > 0 ? (
+                <>
+                  <div className="text-left">
+                    <p className="text-3xl font-bold text-white">{formatPrice(course.price)}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Thanh toán một lần, học mãi mãi</p>
+                  </div>
+                  <Button
+                    onClick={handleBuy}
+                    disabled={paying}
+                    size="lg"
+                    className="gap-2 shadow-lg shadow-brand-500/25"
+                  >
+                    {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <span>💳</span>}
+                    {paying ? "Đang chuyển sang VNPay..." : "Mua khóa học"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <span className="text-3xl font-bold text-green-400">Miễn phí</span>
+                  <Button onClick={handleEnroll} disabled={enrolling} size="lg" className="gap-2">
+                    {enrolling ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                    {enrolling ? "Đang đăng ký..." : "Đăng ký học ngay"}
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </div>

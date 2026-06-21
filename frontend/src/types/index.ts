@@ -260,3 +260,18 @@ export interface LearningPathRequest {
   courseIds?: number[];
 }
 
+// ===== Payment / Orders =====
+
+export type OrderStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+
+export interface OrderResponse {
+  id: number;
+  courseId: number;
+  courseTitle: string;
+  courseThumbnailUrl?: string;
+  amount: number;
+  status: OrderStatus;
+  vnpTxnRef: string;
+  createdAt: string;
+  paidAt?: string;
+}

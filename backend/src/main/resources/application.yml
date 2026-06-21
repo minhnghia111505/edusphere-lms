@@ -93,6 +93,7 @@ cors:
 logging:
   level:
     com.edusphere: INFO
+    com.edusphere.payment: DEBUG
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
 
@@ -111,3 +112,12 @@ app:
   name: EduSphere LMS
   version: 1.0.0
   description: Learning Management System API
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+# ===== VNPay =====
+vnpay:
+  tmn-code: ${VNPAY_TMN_CODE:DEMO1234}
+  hash-secret: ${VNPAY_HASH_SECRET:DEMOHASHDEMOHASHDEMOHASHDEMOHASHDEMO}
+  pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:8080/api/payments/vnpay-return}
+  version: "2.1.0"
